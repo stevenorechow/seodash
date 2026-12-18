@@ -85,6 +85,7 @@ export function createPlugin(options: SeodashOptions = {}) {
 			"page:metadata": quiet(hooks.metadata as never),
 			"plugin:activate": quiet(hooks.activate),
 			"plugin:uninstall": quiet(hooks.uninstall),
+			...(uses.deactivate ? { "plugin:deactivate": quiet(hooks.deactivate) } : {}),
 			"content:afterDelete": quiet(hooks.remove as never),
 			...(uses.save ? { "content:afterSave": quiet(hooks.save as never) } : {}),
 			...(uses.publish ? { "content:afterPublish": slow(hooks.publish as never) } : {}),

@@ -162,13 +162,16 @@ function remount(blocks: Block[], parsed: Parsed | null, result: ActResult | nul
 }
 
 /**
- * The outcome of an action, shown at the top of what was re-rendered. EmDash pins toasts to the top-right
- * corner, over the header's theme switch and user menu, so the shell shows the message inline instead.
+ * The outcome of an action, shown at the top of what was re-rendered, under the page heading. EmDash
+ * pins toasts to a corner away from the action (over the header's menus before 1.8), so the shell
+ * shows the message inline instead.
  */
-function notice(result: ActResult | null): Block[] {
+function notice(result: ActResult | null, blocks: Block[]): Block[] {
 	const toast = result?.toast;
-	if (!toast?.message) return [];
-	return [{ type: "banner", block_id: `notice-${toast.type}`, variant: toast.type === "error" ? "error" : "default", description: toast.message }];
+	if (!toast?.message) return blocks;
+	const banner: Block = { type: "banner", block_id: `notice-${toast.type}`, variant: toast.type === "error" ? "error" : "default", description: toast.message };
+	const at = blocks[0]?.type === "header" ? 1 : 0;
+	return [...blocks.slice(0, at), banner, ...blocks.slice(at)];
 }
 
 /** Handles one interaction from an admin page or dashboard widget. `live` gives the environment as the features stand now. */
@@ -189,7 +192,7 @@ export async function handleAdmin(input: unknown, ctx: Ctx, live: () => Promise<
 	if (result) env = await live();
 	const page = normalize(result?.page ?? parsed.page);
 	const state: PageState = { ...(parsed.action ? { action: { ...parsed.action, module: parsed.module } } : {}), ...(result?.tab ? { focus: result.tab } : {}) };
-	return { blocks: [...notice(result), ...remount(hints(await renderPage(ctx, env, page, state)), parsed, result)] };
+	return { blocks: notice(result, remount(hints(await renderPage(ctx, env, page, state)), parsed, result)) };
 }
 
 /** Handles one interaction from the panel beside a saved entry. `target` is host-attested. */
@@ -224,5 +227,5 @@ export async function handlePanel(input: unknown, target: { collection: string; 
 	}
 	// Nothing that works on entries is switched on: say so instead of showing an empty panel.
 	if (!blocks.length) blocks.push({ type: "context", text: "Nothing is switched on for entries yet." }, SETTINGS_LINK);
-	return { blocks: [...notice(result), ...remount(hints(blocks), parsed, result)], ...(result?.refresh ? { refresh: true as const } : {}) };
+	return { blocks: notice(result, remount(hints(blocks), parsed, result)), ...(result?.refresh ? { refresh: true as const } : {}) };
 }

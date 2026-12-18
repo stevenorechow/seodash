@@ -1,7 +1,15 @@
+## 1.0.5
+
+- Ready for EmDash 1.8.
+- **Disabling SEOdash takes the IndexNow redirect down** (EmDash 1.8 or later), so the key file's address no longer leads to a missing page. Enabling SEOdash puts it back.
+- While a scan is under way, the Overview says how far it has got and that it carries on in the background.
+- Messages after an action appear under the page heading.
+- On the Structured data Output tab, the switched-off notice points to the switch on that tab.
+
 ## 1.0.4
 
-- **IndexNow key file served for you.** On EmDash 1.6 or later, switching IndexNow on adds a redirect from the key file's address at the site root, listed under Redirects. It is removed when IndexNow or instant indexing is switched off, or SEOdash is uninstalled, and an existing redirect at that address is never replaced. This needs a new permission to manage redirects, which EmDash asks you to approve when updating. Search engines are expected to follow the redirect; this has not yet been confirmed with IndexNow itself. On EmDash 1.5, which ignores the redirect, download the file and add it to the public folder as before.
-- **Image fields** (default sharing image, publisher logo, local business image) link to the media library, where Copy URL gives the address to paste.
+- **IndexNow key file served for you.** On EmDash 1.6 or later, switching IndexNow on adds a redirect from the key file's address at the site root, listed under Redirects. It is removed when IndexNow is switched off or SEOdash is uninstalled, and never replaces an existing redirect. That IndexNow follows the redirect is not yet confirmed. On EmDash 1.5, download the file and add it to the public folder.
+- **Image fields** link to the media library.
 - **Fixed:** the Settings and Structured data pages failed to load on a site with no collections.
 
 ## 1.0.3

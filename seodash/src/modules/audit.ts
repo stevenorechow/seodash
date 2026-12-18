@@ -367,8 +367,8 @@ const progress = (done: number, summary: AuditSummary | null) => (summary && sum
 function notScanned(cursor: ScanCursor | null): Block {
 	return {
 		type: "empty",
-		title: "The site has not been scanned yet",
-		description: cursor ? `Scanning: ${progress(cursor.done, null)} so far.` : "A scan checks the search title, description and content of every published entry.",
+		title: cursor ? "Scanning the site" : "The site has not been scanned yet",
+		description: cursor ? `${progress(cursor.done, null)} checked so far. The scan carries on in the background; continue it to finish sooner.` : "A scan checks the search title, description and content of every published entry.",
 		actions: [{ type: "button", label: cursor ? "Continue the scan" : "Scan the site", action_id: "audit:scan", style: "primary" }],
 	};
 }
@@ -448,7 +448,7 @@ async function overview(ctx: Ctx, env: Env): Promise<Block[]> {
 		const labels = hidden.length ? await labelsOf(ctx) : null;
 		if (labels) blocks.push(note(`${hidden.map((slug) => labels.get(slug) ?? slug).join(", ")}: hidden from search engines by a template, but EmDash's sitemap still lists these entries.`));
 	}
-	blocks.push(note(cursor ? `Last scanned ${ago(summary.scannedAt).toLowerCase()}. Scanning again: ${progress(cursor.done, summary)}.` : `Last scanned ${ago(summary.scannedAt).toLowerCase()}.`), scanButton(cursor ? "Continue the scan" : "Scan now"));
+	blocks.push(note(cursor ? `Last scanned ${ago(summary.scannedAt).toLowerCase()}. Scanning again: ${progress(cursor.done, summary)}.` : `Last scanned ${ago(summary.scannedAt).toLowerCase()}.`), scanButton(cursor ? (cursor.done < summary.entries ? "Continue the scan" : "Finish the scan") : "Scan now"));
 	return blocks;
 }
 

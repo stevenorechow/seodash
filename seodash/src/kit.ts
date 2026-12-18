@@ -260,6 +260,8 @@ export interface Module {
 	head?(ctx: Ctx, env: Env, state: HeadState): Promise<Contribution[]>;
 	on?: {
 		activate?(ctx: Ctx, env: Env): Promise<void>;
+		/** The plugin is being disabled (EmDash 1.8 runs this): take down what serves the public site from outside the plugin's own routes. */
+		deactivate?(ctx: Ctx, env: Env): Promise<void>;
 		/** The module's feature was switched on or off. */
 		toggle?(ctx: Ctx, env: Env, on: boolean): Promise<void>;
 		save?(ctx: Ctx, env: Env, event: ContentEvent): Promise<void>;

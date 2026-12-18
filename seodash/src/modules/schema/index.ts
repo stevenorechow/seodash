@@ -259,6 +259,8 @@ async function editingOf(ctx: Ctx, entry: EntryView): Promise<Editing | null> {
 const setEditing = (ctx: Ctx, entry: EntryView, marker: Omit<Editing, "at"> | null) => (marker ? ctx.kv.set(editingKey(entry), { ...marker, at: Date.now() }) : ctx.kv.delete(editingKey(entry)).then(() => undefined));
 
 const OFF: Block = { type: "banner", description: "Structured data is switched off. Nothing here is printed until it is switched on under Structured data → Output." };
+/** The same, on the Output tab itself, where the switch is the form below. */
+const OFF_HERE: Block = { type: "banner", description: "Structured data is switched off. Nothing is printed until you switch it on below." };
 
 async function renderPanel(ctx: Ctx, env: Env, view: EntryView): Promise<Block[]> {
 	const [records, scope, rules, marker] = await Promise.all([entrySchemas(ctx, view.collection, view.id), scopeOf(ctx, env), rulesSection.load(ctx.settings), editingOf(ctx, view)]);
@@ -531,7 +533,7 @@ export const schema: Module = {
 			async render(ctx) {
 				const output = await outputSection.load(ctx.settings);
 				return [
-					...(output.enabled ? [] : [OFF]),
+					...(output.enabled ? [] : [OFF_HERE]),
 					formBlock(OUTPUT, output),
 					note("To search engines the site search URL is a template: keep {search_term_string} where the search words go."),
 				];

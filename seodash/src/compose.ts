@@ -216,6 +216,7 @@ export function compose(modules: Module[], options: ComposeOptions) {
 			await schedule(ctx);
 			await each(ctx, "activation", (module, now) => module.on?.activate?.(ctx, now));
 		},
+		deactivate: (_event: unknown, ctx: Ctx) => each(ctx, "deactivation", (module, now) => module.on?.deactivate?.(ctx, now)),
 		/** EmDash removes the plugin's data when asked to, but not its scheduled jobs. */
 		uninstall: async (_event: unknown, ctx: Ctx) => {
 			for (const job of jobs) await ctx.cron?.cancel(job.name).catch(() => undefined);
@@ -250,6 +251,7 @@ export function compose(modules: Module[], options: ComposeOptions) {
 		cron: jobs.length > 0,
 		fragments: modules.some((module) => module.fragments),
 		beforePublish: modules.some((module) => module.beforePublish),
+		deactivate: modules.some((module) => module.on?.deactivate),
 	};
 
 	const routes = {

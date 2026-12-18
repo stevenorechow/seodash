@@ -330,6 +330,15 @@ export const indexingModule = (google?: GoogleEngine): Module => {
 			const settings = await indexingSection.load(ctx.settings);
 			if (settings.served && settings.indexnow) await (on ? serveKey(ctx, settings.key) : unserveKey(ctx, settings.key));
 		},
+		// A disabled plugin's key route answers 404, so the redirect to it goes while the plugin is off.
+		async deactivate(ctx) {
+			const settings = await indexingSection.load(ctx.settings);
+			if (settings.served && settings.indexnow) await unserveKey(ctx, settings.key);
+		},
+		async activate(ctx) {
+			const settings = await indexingSection.load(ctx.settings);
+			if (settings.served && settings.indexnow) await serveKey(ctx, settings.key);
+		},
 		async uninstall(ctx) {
 			const settings = await indexingSection.load(ctx.settings);
 			if (settings.served) await unserveKey(ctx, settings.key);

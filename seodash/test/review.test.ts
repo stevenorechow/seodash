@@ -135,6 +135,11 @@ describe("structured data on a single entry", () => {
 		const panel = await h.panel("posts", "p1");
 		expect(textOf(panel)).toContain("Structured data is switched off");
 		expect(textOf(panel)).not.toContain('"Printed"');
+		// The panel points to the Output tab; the Output tab points to its own switch.
+		expect(textOf(panel)).toContain("Structured data → Output");
+		const output = textOf(await h.page("/schema"));
+		expect(output).toContain("switch it on below");
+		expect(output).not.toContain("Structured data → Output");
 		await h.submit("/schema", "schema:output", { enabled: true, publisher: false, website: false, searchUrl: "", breadcrumbs: false });
 		const tags = await jsonld();
 		expect(tags.map((tag: Any) => tag.graph["@type"])).toEqual(["FAQPage"]);
@@ -258,6 +263,41 @@ describe("IndexNow in the sandbox", () => {
 		await h.submit("/settings", "features:save", { indexing: true });
 		expect(h.ctx.rules.size).toBe(2);
 		await h.built.hooks.uninstall({ deleteData: false }, h.ctx);
+		expect([...h.ctx.rules.values()].map((rule) => rule.source)).toEqual(["/old"]);
+	});
+
+	it("takes its redirect down while the plugin is disabled and puts it back when it is enabled", async () => {
+		const h = harness(MODULES, { ...posts, core: null, redirects: [{ source: "/old", destination: "/new" }] });
+		expect(h.built.uses.deactivate).toBe(true);
+		await h.page("/settings");
+		await h.submit("/settings", "indexing:settings", on);
+		expect(h.ctx.rules.size).toBe(2);
+		// A disabled plugin's key route answers 404, so the redirect would lead nowhere.
+		await h.built.hooks.deactivate({}, h.ctx);
+		expect([...h.ctx.rules.values()].map((rule) => rule.source)).toEqual(["/old"]);
+		// The setting is kept, so enabling the plugin serves the file again.
+		expect(await config(h)).toMatchObject({ indexnow: true, served: true });
+		await h.built.hooks.activate({}, h.ctx);
+		expect(h.ctx.rules.size).toBe(2);
+		// Activating twice, or on an EmDash that never ran the deactivate hook, adds no second rule.
+		await h.built.hooks.activate({}, h.ctx);
+		expect(h.ctx.rules.size).toBe(2);
+		// With IndexNow off, neither hook touches redirects.
+		await h.submit("/settings", "indexing:settings", off);
+		await h.built.hooks.activate({}, h.ctx);
+		expect([...h.ctx.rules.values()].map((rule) => rule.source)).toEqual(["/old"]);
+	});
+
+	it("uninstalls cleanly after the deactivate hook took the redirect down", async () => {
+		// EmDash runs the deactivate hook just before uninstalling an enabled plugin.
+		const h = harness(MODULES, { ...posts, core: null, redirects: [{ source: "/old", destination: "/new" }] });
+		await h.page("/settings");
+		await h.submit("/settings", "indexing:settings", on);
+		const errors: unknown[] = [];
+		h.ctx.log.error = (...args: unknown[]) => void errors.push(args);
+		await h.built.hooks.deactivate({}, h.ctx);
+		await h.built.hooks.uninstall({ deleteData: false }, h.ctx);
+		expect(errors).toEqual([]);
 		expect([...h.ctx.rules.values()].map((rule) => rule.source)).toEqual(["/old"]);
 	});
 

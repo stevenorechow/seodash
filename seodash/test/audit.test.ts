@@ -92,15 +92,28 @@ describe("site scan", () => {
 		const first = await h.press("/", "audit:scan");
 		expect(first.toast).toBeUndefined();
 		// Rendering the page after the press carried the scan on by another batch.
-		expect(textOf(first)).toContain("Scanning: 82 entries so far.");
+		expect(textOf(first)).toContain("Scanning the site");
+		expect(textOf(first)).toContain("82 entries checked so far.");
+		expect(textOf(first)).not.toContain("not been scanned");
 		expect(textOf(first)).toContain("Continue the scan");
 		valid(first);
 		const last = await h.press("/", "audit:scan");
 		expect(last.toast).toEqual({ type: "success", message: "Scan complete: 95 entries" });
+		// The outcome sits under the page heading, not above it.
+		expect(last.blocks.slice(0, 2).map((block) => block.type)).toEqual(["header", "banner"]);
 		// A later scan counts against the entries the last one found.
 		const again = await h.press("/", "audit:scan");
 		expect(again.toast).toBeUndefined();
 		expect(textOf(again)).toContain("Scanning again: 82 of 95.");
+		expect(textOf(again)).toContain("Continue the scan");
+		// Every entry checked, only the tally left (another run holds the scan): the button says so.
+		const cursor = (await h.ctx.kv.get<{ done: number }>("audit:cursor"))!;
+		await h.ctx.kv.set("audit:cursor", { ...cursor, done: 95 });
+		await h.ctx.kv.set("audit:lease", { token: "other", until: Date.now() + 30_000 });
+		const tally = await h.page("/");
+		expect(textOf(tally)).toContain("Scanning again: 95 of 95.");
+		expect(textOf(tally)).toContain("Finish the scan");
+		expect(textOf(tally)).not.toContain("Continue the scan");
 	});
 });
 

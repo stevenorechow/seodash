@@ -46,6 +46,7 @@ const plugin: SandboxedPlugin = {
 		"page:metadata": quiet(hooks.metadata as never),
 		"plugin:activate": quiet(hooks.activate as never),
 		"plugin:uninstall": quiet(hooks.uninstall as never),
+		...(uses.deactivate ? { "plugin:deactivate": quiet(hooks.deactivate as never) } : {}),
 		"content:afterDelete": quiet(hooks.remove as never),
 		...(uses.save ? { "content:afterSave": quiet(hooks.save as never) } : {}),
 		...(uses.publish ? { "content:afterPublish": slow(hooks.publish as never) } : {}),
